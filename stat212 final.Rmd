@@ -1,0 +1,156 @@
+---
+title: "Final Project"
+output: html_document
+date: "2026-12-09"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r packages setup}
+install.packages("readxl")
+install.packages("ggthemes")
+library(readxl)
+library(ggplot2)
+library(ggthemes)
+library(scales)
+library(dplyr)
+```
+
+```{r data setup}
+cars <- read_excel("C:/Users/dgpeb/Downloads/Cars Data 2015 (5).xlsx")
+cars <- subset(cars, Make == "BMW" | Make == "Hyundai" |
+                 Make == "Kia" | Make == "Nissan")
+bmw <- subset(cars, Make == "BMW")
+hyu <- subset(cars, Make == "Hyundai")
+kia <- subset(cars, Make == "Kia")
+nis <- subset(cars, Make == "Nissan")
+```
+
+### IA.
+# 1. 
+```{r descriptive stats}
+summary(bmw$Acc030)
+summary(hyu$Acc030)
+summary(kia$Acc030)
+summary(nis$Acc030)
+```
+
+# 2.
+```{r boxplot}
+ggplot(cars, aes(x = Make, y = Acc030)) +
+  geom_boxplot()
+```
+### IB.
+# 1.
+```{r type pie chart}
+typepct <- cars %>%
+  count(Type) %>%
+  mutate(percent = n / sum(n),
+         label = scales::percent(percent)) %>%
+  arrange(Type)
+
+ggplot(typepct, aes(x = "", y = percent, fill = Type)) +
+  geom_col() +
+  geom_text(aes(label = label), position = position_stack(vjust = 0.5),
+            size = 3) +
+  coord_polar(theta = "y", start = 0) +
+  theme_void() +
+  scale_fill_brewer(palette="Set2")
+```
+# 2.
+```{r drive barplot}
+ggplot(cars, aes(x = Drive)) +
+  geom_bar(fill = "#BCA6E3") +
+  labs(x = "Drive Type", y = "Count")
+```
+
+### II
+# A
+```{r highway mileage}
+summary(cars$HwyMPG)
+hwy <- lm(cars$HwyMPG ~ 1)
+summary(hwy)
+```
+# B
+```{r norm plot}
+qqnorm(cars$HwyMPG)
+qqline(cars$HwyMPG, col="#BCA6E3", lwd = 2)
+```
+
+# C
+```{r ci for highway mile}
+confint(hwy, level = 0.9)
+```
+
+### III
+# A-B
+```{r wheelbase}
+wheel_1 <- subset(cars, Wheelbase < 111)
+wheel_2 <- subset(cars, Wheelbase >= 111)
+sum(wheel_1$UTurn)/length(wheel_1$UTurn)
+sum(wheel_2$UTurn)/length(wheel_2$UTurn)
+
+t.test(wheel_1$UTurn, wheel_2$UTurn, 
+       alternative = "two.sided", mu = 0,
+       paired = FALSE,
+       var.equal = FALSE, 
+       conf.level = 0.99)
+```
+
+# C
+```{r norm wheel_1}
+qqnorm(wheel_1$UTurn)
+qqline(wheel_1$UTurn, col="#BCA6E3", lwd = 2)
+```
+```{r norm wheel_2}
+qqnorm(wheel_2$UTurn)
+qqline(wheel_2$UTurn, col="#BCA6E3", lwd = 2)
+```
+
+### IV
+# A - B
+```{r correlation}
+ggplot(cars, aes(x = HwyMPG, y = CityMPG, color = Make)) +
+  geom_point(size = 3) +
+  theme_minimal() +
+  scale_color_brewer(palette="Set2") 
+```
+
+# C
+```{r calc correlation}
+cor(cars$HwyMPG, cars$CityMPG)
+```
+
+### V
+# A - B
+```{r reg analysis}
+mpg_lm <- lm(CityMPG ~ HwyMPG, cars)
+summary(mpg_lm)
+```
+
+# C
+```{r prediction}
+assumed_x = 35
+y_hat = -1.88161 + 0.77603*(assumed_x)
+y_hat
+```
+
+# D
+```{r calculate r}
+summary(mpg_lm)$r.squared
+```
+
+# E
+```{r x utility in pred}
+summary(mpg_lm)$coefficients[, "t value"]
+n <- nrow(cars)
+2 * pt(13.621302, n - 2, lower.tail = FALSE)
+```
+
+### VI
+```{r anova}
+anova <- aov(HwyMPG ~ Make, data = cars)
+summary(anova)
+```
